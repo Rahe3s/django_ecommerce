@@ -2,6 +2,7 @@ from django.db import models
 from django.utils.text import slugify
 from decimal import Decimal
 import uuid
+from .validators import validate_image_size
 
 
 def unique_slug(instance, value):
@@ -23,7 +24,7 @@ class Category(models.Model):
     uid = models.UUIDField(primary_key=True , editable=False , default=uuid.uuid4)
     category_name = models.CharField(max_length=100)
     slug = models.SlugField(unique=True, null=True, blank=True)
-    category_image = models.ImageField(upload_to='categories/', null=True, blank=True)
+    category_image = models.ImageField(upload_to='categories/', null=True, blank=True, validators=[validate_image_size])
 
     def save(self, *args, **kwargs):
         self.slug = unique_slug(self, self.category_name)
@@ -62,7 +63,7 @@ class products(models.Model):
 
 class productImages(models.Model):
     product = models.ForeignKey("products",on_delete=models.CASCADE, related_name='product_images')
-    image = models.ImageField(upload_to='products/')
+    image = models.ImageField(upload_to='products/', validators=[validate_image_size])
 
 
 class ProductVariant(models.Model):

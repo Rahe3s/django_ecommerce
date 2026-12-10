@@ -38,3 +38,6 @@ MEDIA_ROOT = tempfile.mkdtemp(prefix='ecom_test_media_')
 # Build test tables directly from the current models instead of replaying
 # every historical migration (some early migrations are PostgreSQL-only).
 DATABASES['default']['TEST'] = {'MIGRATE': False}
+
+# The test client talks plain HTTP.
+SECURE_SSL_REDIRECT = False
