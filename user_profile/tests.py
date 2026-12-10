@@ -73,3 +73,24 @@ class ProfilePagesRenderTests(TestCase):
         page = self.client.get(reverse('your_orders')).content.decode()
         self.assertIn('Request Return', page)
         self.assertIn('csrfmiddlewaretoken', page)
+
+
+class OrderDetailTests(TestCase):
+    def test_owner_sees_details_and_item_names(self):
+        from payment.models import OrderItem
+        from ecom_proj1.testing import make_product
+        user = make_user()
+        order = make_order(user)
+        product, variant = make_product(name='Oxford Shirt')
+        OrderItem.objects.create(order=order, product_variant=variant, product_name='Oxford Shirt',
+                                 size='M', color='black', quantity=2, price=500)
+        self.client.force_login(user)
+        response = self.client.get(reverse('order_detail', args=[order.uid]))
+        self.assertContains(response, 'Oxford Shirt')
+        self.assertContains(response, '1000')
+        self.assertContains(self.client.get(reverse('your_orders')), 'Oxford Shirt')
+
+    def test_other_user_gets_404(self):
+        order = make_order(make_user())
+        self.client.force_login(make_user())
+        self.assertEqual(self.client.get(reverse('order_detail', args=[order.uid])).status_code, 404)

@@ -135,7 +135,7 @@
                     .then(response => response.json())
                     .then(data => {
                         if (data.status === 'success') {
-                            window.location.href = "/order/success/" + data.order_uid;
+                            window.location.href = data.redirect_url;
                         } else {
                             var errorElement = document.getElementById('error-message');
                             errorElement.textContent = 'Error completing the order: ' + data.message;

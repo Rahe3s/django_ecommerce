@@ -43,7 +43,8 @@ def place_order(request):
                 user=request.user, address=address, coupon_uid=coupon_uid,
                 payment_method='cod', payment_status='pending',
             )
-            return JsonResponse({'status': 'success', 'order_id': str(order.uid)})
+            return JsonResponse({'status': 'success', 'order_id': str(order.uid),
+                                 'redirect_url': reverse('success_page', args=[order.uid])})
 
         if payment_method == 'credit_card':
             totals = calculate_totals(request.user, coupon_uid)
@@ -115,7 +116,8 @@ def payment_success(request):
     # Return the order that already exists instead of creating another one.
     existing = Order.objects.filter(stripe_payment_intent=intent_id, user=request.user).first()
     if existing:
-        return JsonResponse({'status': 'success', 'order_uid': str(existing.uid)})
+        return JsonResponse({'status': 'success', 'order_uid': str(existing.uid),
+                             'redirect_url': reverse('success_page', args=[existing.uid])})
 
     # Ask Stripe whether the payment really succeeded. The browser's word is not enough.
     try:
@@ -146,7 +148,8 @@ def payment_success(request):
         return JsonResponse({'status': 'error', 'message': str(e)}, status=409)
 
     request.session.pop('order_data', None)
-    return JsonResponse({'status': 'success', 'order_uid': str(order.uid)})
+    return JsonResponse({'status': 'success', 'order_uid': str(order.uid),
+                         'redirect_url': reverse('success_page', args=[order.uid])})
 
 
 @login_required

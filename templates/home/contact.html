@@ -1,4 +1,5 @@
 {% extends "base.html" %} {%block body%}
+{% include "alert.html" %}
 
 		<!-- Start Hero Section -->
         <div class="hero">
@@ -80,29 +81,30 @@
             </div>
           </div>
 
-          <form>
+          <form method="post" action="{% url 'contact' %}">
+            {% csrf_token %}
             <div class="row">
               <div class="col-6">
                 <div class="form-group">
                   <label class="text-black" for="fname">First name</label>
-                  <input type="text" class="form-control" id="fname">
+                  <input type="text" class="form-control" id="fname" name="first_name" maxlength="100" required value="{{ form.first_name.value|default:'' }}">{% for e in form.first_name.errors %}<small class="text-danger">{{ e }}</small>{% endfor %}
                 </div>
               </div>
               <div class="col-6">
                 <div class="form-group">
                   <label class="text-black" for="lname">Last name</label>
-                  <input type="text" class="form-control" id="lname">
+                  <input type="text" class="form-control" id="lname" name="last_name" maxlength="100" value="{{ form.last_name.value|default:'' }}">
                 </div>
               </div>
             </div>
             <div class="form-group">
               <label class="text-black" for="email">Email address</label>
-              <input type="email" class="form-control" id="email">
+              <input type="email" class="form-control" id="email" name="email" required value="{{ form.email.value|default:'' }}">{% for e in form.email.errors %}<small class="text-danger">{{ e }}</small>{% endfor %}
             </div>
 
             <div class="form-group mb-5">
               <label class="text-black" for="message">Message</label>
-              <textarea name="" class="form-control" id="message" cols="30" rows="5"></textarea>
+              <textarea name="message" class="form-control" id="message" cols="30" rows="5" maxlength="5000" required>{{ form.message.value|default:'' }}</textarea>{% for e in form.message.errors %}<small class="text-danger">{{ e }}</small>{% endfor %}
             </div>
 
             <button type="submit" class="btn btn-primary-hover-outline">Send Message</button>

@@ -11,7 +11,7 @@ $(document).ready(function() {
         }
 
         $.ajax({
-            url: '/checkout/apply_coupon/',  // Ensure this URL matches your Django URL configuration
+            url: window.APP_URLS.applyCoupon,
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),
@@ -49,7 +49,7 @@ $(document).ready(function () {
 
         $.ajax({
             type: "POST",
-            url: "/checkout/add_address/", // URL for the AJAX request
+            url: window.APP_URLS.addAddress,
             data: $(this).serialize(), // Send form data with CSRF token
             success: function (response) {
                 if (response.success) {
@@ -73,7 +73,7 @@ $(document).ready(function () {
         e.preventDefault();
         $.ajax({
             type: 'POST',
-            url: '/order/place_order/',
+            url: window.APP_URLS.placeOrder,
             data: {
                 'selected_address': $('input[name="selected_address"]:checked').val(),
                 'coupon': $('#coupon').val(),
@@ -82,7 +82,7 @@ $(document).ready(function () {
             },
             success: function(response) {
                 if (response.status === 'success') {                   
-                    window.location.href = '/order/success/'+response.order_id; ;  // Redirect to success page
+                    window.location.href = response.redirect_url;  // order confirmation page
                 } else if (response.status === 'redirect') {
                     window.location.href = response.url;  // Redirect to payment page
                 } else {
