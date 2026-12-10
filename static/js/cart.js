@@ -5,7 +5,7 @@ $(document).ready(function() {
         var newQuantity = $(this).val();
 
         $.ajax({
-            url: '/cart/update_cart/',
+            url: window.APP_URLS.updateCart,
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),
@@ -35,7 +35,7 @@ $(document).ready(function() {
         var itemId = $(this).data('item-id');
 
         $.ajax({
-            url: '/cart/remove_from_cart/',
+            url: window.APP_URLS.removeFromCart,
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),

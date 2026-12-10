@@ -140,6 +140,13 @@
   </div>
 </div>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  window.APP_URLS = {
+    applyCoupon: "{% url 'apply_coupon' %}",
+    addAddress: "{% url 'add_address' %}",
+    placeOrder: "{% url 'place_order' %}"
+  };
+</script>
 <script src="{% static 'js/checkout.js' %}"></script>
 
 {% endblock %}

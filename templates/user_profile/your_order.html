@@ -1,4 +1,5 @@
 {% extends "user_profile/user_profile.html" %} {% block profile_content%}
+{% include 'alert.html' %}
 <!-- Main Content -->
 
 <div class="p-3">
@@ -16,7 +17,7 @@
         <ul>
           {% for item in order.items.all %}
           <li>
-            {{ item.product_variant.product.name }} ({{ item.product_variant.size }}, {{ item.product_variant.color }}) - 
+            {{ item.product_name }} ({{ item.size }}, {{ item.color }}) - 
             {{ item.quantity }} x {{ CURRENCY_SYMBOL }}{{ item.price }}
           </li>
           {% endfor %}

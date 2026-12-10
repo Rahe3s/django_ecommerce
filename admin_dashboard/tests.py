@@ -87,3 +87,45 @@ class DashboardAccessTests(TestCase):
         self.assertEqual(order.return_status, 'approved')
         self.assertEqual(order.payment_status, 'refunded')
         self.assertEqual(Wallet.objects.get(user=customer).balance, order.final_amount)
+
+
+class DashboardEditTests(TestCase):
+    def setUp(self):
+        self.client.force_login(make_user(staff=True))
+
+    def image(self, name='pic.gif'):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        gif = (b'GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,'
+               b'\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;')
+        return SimpleUploadedFile(name, gif, content_type='image/gif')
+
+    def test_update_banner_saves_new_image(self):
+        from home.models import Banner
+        banner = Banner.objects.create(title='Main', position='homepage')
+        self.client.post(reverse('update_banner', args=[banner.uid]), {
+            'title': 'Main', 'description': '', 'position': 'homepage', 'image': self.image()})
+        banner.refresh_from_db()
+        self.assertTrue(banner.image.name.startswith('banners/'))
+
+    def test_update_product_saves_added_image(self):
+        product, _ = make_product()
+        data = {
+            'product_name': product.product_name, 'category': product.category_id,
+            'price': 700, 'product_description': 'updated',
+            'product_images-TOTAL_FORMS': '1', 'product_images-INITIAL_FORMS': '0',
+            'product_images-MIN_NUM_FORMS': '0', 'product_images-MAX_NUM_FORMS': '1000',
+            'product_images-0-image': self.image(),
+        }
+        response = self.client.post(reverse('update_product', args=[product.uid]), data)
+        self.assertEqual(response.status_code, 302)
+        product.refresh_from_db()
+        self.assertEqual(product.price, 700)
+        self.assertEqual(product.product_images.count(), 1)
+
+    def test_variant_in_an_order_cannot_be_deleted(self):
+        from payment.models import OrderItem
+        product, variant = make_product()
+        order = make_order(make_user())
+        OrderItem.objects.create(order=order, product_variant=variant, quantity=1, price=1)
+        self.client.post(reverse('delete_product_variant', args=[variant.uid]))
+        self.assertTrue(type(variant).objects.filter(pk=variant.pk).exists())

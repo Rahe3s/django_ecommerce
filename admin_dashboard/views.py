@@ -11,6 +11,9 @@ from django.contrib import messages
 from payment.models import Order,Wallet
 from django.db import transaction
 from django.db.models import ProtectedError
+import logging
+
+logger = logging.getLogger(__name__)
 from django.views.decorators.http import require_POST
 from .decorators import staff_required
 
@@ -58,8 +61,10 @@ def category_management_view(request):
 @staff_required
 def product_management_view(request):
   
-    products_list = products.objects.all()
-    product_variants = ProductVariant.objects.all()
+    # Ordered (so pagination is stable) and with related rows loaded up front.
+    products_list = (products.objects.select_related('category')
+                     .prefetch_related('product_images').order_by('-created_date'))
+    product_variants = ProductVariant.objects.select_related('product').order_by('product__product_name', 'size')
 
 
     product_paginator = Paginator(products_list, 5)
@@ -160,8 +165,10 @@ def update_product(request, uid):
     if request.method == 'POST':
         product_form = ProductsForm(request.POST, request.FILES, instance=product)
         image_formset = ProductImageUpdateFormSet(request.POST, request.FILES, instance=product)
-        if product_form.is_valid():
+        # Save the image changes too (they used to be silently ignored).
+        if product_form.is_valid() and image_formset.is_valid():
             product_form.save()
+            image_formset.save()
             return redirect('product_management')
     else:
         product_form = ProductsForm(instance=product)
@@ -269,7 +276,7 @@ def add_banner(request):
 def update_banner(request, uid):
     banner = get_object_or_404(Banner, uid=uid)
     if request.method == 'POST':
-        banner_form = BannerForms(request.POST, instance=banner)
+        banner_form = BannerForms(request.POST, request.FILES, instance=banner)
         if banner_form.is_valid():
             banner_form.save()
             return redirect('banner_coupon')
@@ -311,7 +318,7 @@ def order_management_view(request):
         except Order.DoesNotExist:
             messages.error(request, "Order not found!")
 
-    orders = Order.objects.all()
+    orders = Order.objects.select_related('user').order_by('-created_at')
     return render(request, 'dashboard/order_management.html', {'orders': orders})
 
 
@@ -338,10 +345,9 @@ def approve_return(request, order_uid):
                 order.save()
 
                 messages.success(request, "Return approved, and wallet refunded if applicable.")
-        except Wallet.DoesNotExist:
-            messages.error(request, "Error: Wallet not found for the user.")
-        except Exception as e:
-            messages.error(request, f"An error occurred: {str(e)}")
+        except Exception:
+            logger.exception('Approving return for order %s failed', order.uid)
+            messages.error(request, "An error occurred while approving the return.")
     else:
         messages.error(request, "Return request cannot be approved in the current state.")
 

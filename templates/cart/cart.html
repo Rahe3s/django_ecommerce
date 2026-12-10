@@ -144,7 +144,13 @@
 
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-<script>window.CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL|escapejs }}";</script>
+<script>
+  window.CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL|escapejs }}";
+  window.APP_URLS = {
+    updateCart: "{% url 'update_cart' %}",
+    removeFromCart: "{% url 'remove_from_cart' %}"
+  };
+</script>
 <script src="{% static 'js/cart.js' %}"></script>      
 
 {% endblock %}

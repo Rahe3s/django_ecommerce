@@ -19,14 +19,16 @@ def user_profile_view(request):
 @login_required
 def your_addresses(request):
     user = request.user
-    addresses = Address.objects.filter(user=user).order_by('-created_at')[:3]
+    addresses = Address.objects.filter(user=user).order_by('-created_at')
     return render(request,'user_profile/your_addresses.html',{'addresses' : addresses})
 
 
 @login_required
 def your_order(request):
     user = request.user
-    orders = Order.objects.filter(user=user).order_by('-created_at')
+    # prefetch_related loads all items for the page in one extra query
+    # instead of one query per order.
+    orders = Order.objects.filter(user=user).prefetch_related('items').order_by('-created_at')
     paginator = Paginator(orders, 3)  # Show 3 orders per page
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -91,8 +93,12 @@ def return_order(request, uid):
 
 
 @login_required
-def order_detail(request,uid):
-    pass
+def order_detail(request, uid):
+    order = get_object_or_404(
+        Order.objects.select_related('address', 'coupon').prefetch_related('items'),
+        uid=uid, user=request.user,
+    )
+    return render(request, 'user_profile/order_detail.html', {'order': order})
 
 
 @login_required

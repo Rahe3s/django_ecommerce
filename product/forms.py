@@ -23,11 +23,14 @@ class ProductImageForm(forms.ModelForm):
         model = productImages
         fields = ['image']
 
+# On the update page: existing images can be replaced or deleted, and one
+# new image can be added per save.
 ProductImageUpdateFormSet = inlineformset_factory(
     products,
     productImages,
     form = ProductImageForm,
-    extra =0,
+    extra =1,
+    can_delete=True,
 )
 
 ProductImageFormSet = inlineformset_factory(
@@ -37,8 +40,6 @@ ProductImageFormSet = inlineformset_factory(
     extra =3,
 )
 
-
-from django import forms
 from .models import ProductVariant
 
 class ProductVariantForm(forms.ModelForm):

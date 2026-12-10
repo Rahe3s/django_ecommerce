@@ -4,6 +4,21 @@ from decimal import Decimal
 import uuid
 
 
+def unique_slug(instance, value):
+    """
+    Slug for `value` that no other row of the same model uses.
+    'Blue Shirt' -> 'blue-shirt', then 'blue-shirt-2', 'blue-shirt-3', ...
+    (Previously two products with the same name crashed with IntegrityError.)
+    """
+    base = slugify(value) or 'item'
+    slug, n = base, 2
+    model = type(instance)
+    while model.objects.filter(slug=slug).exclude(pk=instance.pk).exists():
+        slug = f'{base}-{n}'
+        n += 1
+    return slug
+
+
 class Category(models.Model):
     uid = models.UUIDField(primary_key=True , editable=False , default=uuid.uuid4)
     category_name = models.CharField(max_length=100)
@@ -11,8 +26,8 @@ class Category(models.Model):
     category_image = models.ImageField(upload_to='categories/', null=True, blank=True)
 
     def save(self, *args, **kwargs):
-        self.slug = slugify(self.category_name)
-        super(Category,self).save(*args, **kwargs)
+        self.slug = unique_slug(self, self.category_name)
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = 'category'
@@ -34,8 +49,8 @@ class products(models.Model):
 
     
     def save(self, *args, **kwargs):
-        self.slug = slugify(self.product_name)
-        super(products,self).save(*args, **kwargs)
+        self.slug = unique_slug(self, self.product_name)
+        super().save(*args, **kwargs)
 
     class Meta:
         db_table = 'products'

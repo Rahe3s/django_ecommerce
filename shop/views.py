@@ -1,36 +1,32 @@
-from django.shortcuts import render
-from product.models import products
-from django.template.loader import render_to_string
+import uuid
+
 from django.http import JsonResponse
-from product.models import Category
+from django.shortcuts import render
+from django.template.loader import render_to_string
+
+from product.models import Category, products
+
 
 def shop(request):
-    products_list = products.objects.prefetch_related('product_images').all().order_by('-created_date')
+    products_list = products.objects.prefetch_related('product_images').order_by('-created_date')
     categories = Category.objects.all()
     return render(request, 'shop/shop.html', {'products_list': products_list, 'categories': categories})
-
 
 
 def filter_shop(request):
     search_query = request.GET.get('search', '').strip()
     category_uid = request.GET.get('category', '').strip()
-    print('fetched id',category_uid)
 
-    # Start with all products
-    products_list = products.objects.prefetch_related('product_images').all()
+    products_list = products.objects.prefetch_related('product_images').order_by('-created_date')
 
-    # Apply search filter if search query exists
     if search_query:
         products_list = products_list.filter(product_name__icontains=search_query)
 
-    # Apply category filter if category_id is valid
     if category_uid:
         try:
-            category_uid = category_uid
-            products_list = products_list.filter(category_id=category_uid)
+            products_list = products_list.filter(category_id=uuid.UUID(category_uid))
         except ValueError:
-            pass  # Invalid category ID, ignore
+            products_list = products_list.none()  # not a valid category id
 
-    # Render the filtered product list
-    html = render_to_string('shop/product_list.html', {'products_list': products_list})
+    html = render_to_string('shop/product_list.html', {'products_list': products_list}, request=request)
     return JsonResponse({'html': html})
