@@ -27,7 +27,9 @@ jobs:
       # Throwaway values for CI only. Real secrets never go in this file.
       SECRET_KEY: ci-only-not-secret
       DEBUG: "False"
-      ALLOWED_HOSTS: localhost
+      ALLOWED_HOSTS: localhost,testserver
+      # The test client uses plain HTTP.
+      SECURE_SSL_REDIRECT: "False"
       DB_NAME: ecommerce1
       DB_USER: postgres
       DB_PASSWORD: postgres

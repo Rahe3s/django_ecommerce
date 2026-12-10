@@ -55,3 +55,22 @@ class ShopFilterTests(TestCase):
 
     def test_invalid_category_does_not_crash(self):
         self.assertNotIn('Linen Shirt', self.filter(category='not-a-uuid'))
+
+
+class SeedDemoTests(TestCase):
+    def test_seed_demo_creates_data_and_is_repeatable(self):
+        import tempfile
+        from io import StringIO
+        from django.core.management import call_command
+        from django.test import override_settings
+        from home.models import Banner
+        from accounts.models import User_Details
+
+        with override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix='ecom_test_media_')):
+            call_command('seed_demo', admin_password='Demo-Passw0rd!', stdout=StringIO())
+            call_command('seed_demo', admin_password='Demo-Passw0rd!', stdout=StringIO())
+
+        self.assertEqual(products.objects.count(), 11)
+        self.assertTrue(Banner.objects.filter(position='homepage').exists())
+        self.assertTrue(User_Details.objects.get(phone='9000000000').is_staff)
+        self.assertEqual(self.client.get(reverse('home')).status_code, 200)
