@@ -29,9 +29,9 @@
 
     <!-- Return Button (visible only for delivered orders that are eligible for return) -->
     {% if order.order_status == "delivered" and order.return_status == "no_request" %}
-        <a href="{% url 'return_order' order.uid %}" class="btn btn-warning">Request Return</a>
-    {% elif order.order_status == "delivered" and order.return_status == "approved" %}
-        <span class="btn btn-warning disabled">Return Requested</span>
+        {% url 'return_order' order.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Request Return' css='btn btn-warning' confirm='Request a return for this order?' %}
+    {% elif order.return_status != "no_request" %}
+        <span class="btn btn-warning disabled">Return {{ order.get_return_status_display }}</span>
     {% endif %}
 
     <!-- Cancel Button (visible only for orders that are not yet cancelled or delivered) -->

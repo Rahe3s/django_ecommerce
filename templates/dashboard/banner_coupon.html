@@ -24,12 +24,7 @@
             class="btn btn-primary mb-3"
             >Edit</a
           >
-          <a
-            href="{% url 'delete_coupon' coupon.uid %}"
-            class="btn btn-danger"
-            onclick="return confirm('Are you sure you want to delete this variant?');"
-            >Delete</a
-          >
+          {% url 'delete_coupon' coupon.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure you want to delete this coupon?' %}
         </td>
       </tr>
       {% endfor %}
@@ -72,12 +67,7 @@
             class="btn btn-primary mb-3"
             >Edit</a
           >
-          <a
-            href="{% url 'delete_banner' banner.uid %}"
-            class="btn btn-danger"
-            onclick="return confirm('Are you sure you want to delete this banner?');"
-            >Delete</a
-          >
+          {% url 'delete_banner' banner.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure you want to delete this banner?' %}
         </td>
       </tr>
       {% endfor %}

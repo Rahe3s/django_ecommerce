@@ -30,7 +30,7 @@
         </td>
         <td>
           <a href="{% url 'update_product' product.uid %}" class="btn btn-primary mb-3">Edit</a>
-          <a href="{% url 'delete_product' product.uid %}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this product?');">Delete</a>
+          {% url 'delete_product' product.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure you want to delete this product?' %}
         </td>
       </tr>
       {% endfor %}
@@ -76,7 +76,7 @@
         <td>${{ variant.price_adjustment }}</td>
         <td>
           <a href="{% url 'update_product_variant' variant.uid %}" class="btn btn-primary mb-3">Edit</a>
-          <a href="{% url 'delete_product_variant' variant.uid %}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this variant?');">Delete</a>
+          {% url 'delete_product_variant' variant.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure you want to delete this variant?' %}
         </td>
       </tr>
       {% endfor %}
