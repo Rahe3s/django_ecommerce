@@ -43,7 +43,7 @@
               {% for item in cart_items %}
               <tr id="cart-item-{{ item.id }}">
                   <td class="product-thumbnail">
-                      <img src="{{ item.images.first.image.url }}" alt="{{ item.product.product_name }}" class="img-fluid" />
+                      {% if item.images %}<img src="{{ item.images.0.image.url }}" alt="{{ item.product.product_name }}" class="img-fluid" />{% endif %}
                   </td>
                   <td class="product-name">
                       <h2 class="h5 text-black">{{ item.product.product_name }}</h2>
@@ -143,7 +143,6 @@
 </div>
 
 
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 <script>
   window.CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL|escapejs }}";
   window.APP_URLS = {

@@ -27,3 +27,14 @@ class ContactFormTests(TestCase):
     def test_invalid_message_is_rejected(self):
         self.client.post(reverse('contact'), {'first_name': 'Ravi', 'email': 'not-an-email', 'message': ''})
         self.assertFalse(ContactMessage.objects.exists())
+
+
+class FrontEndAssetsTests(TestCase):
+    def test_storefront_pages_load_jquery_exactly_once(self):
+        from ecom_proj1.testing import make_product
+        product, _ = make_product()
+        for url in (reverse('home'), reverse('shop'), reverse('cart'),
+                    reverse('product_catalogue', args=[product.uid])):
+            html = self.client.get(url).content.decode()
+            self.assertEqual(html.count('jquery-3.7.1.min.js'), 1, url)
+            self.assertNotIn('bootstrap/4.5.2', html, url)

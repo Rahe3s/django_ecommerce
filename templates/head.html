@@ -7,7 +7,6 @@
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
-    <meta name="author" content="Untree.co" />
     <link rel="shortcut icon" href="" />
 
     <meta name="description" content="" />
@@ -28,15 +27,9 @@
       Hype.
     </title>
   </head>
-  <script>
-    window.onload = function() {
-        var inputs = document.querySelectorAll('input[type="text"], input[type="password"], textarea');
-        inputs.forEach(function(input) {
-            input.value = ''; // Clear the value of each input field
-        });
-    };
-</script>
 
+  <!-- One jQuery and one Bootstrap (5.1) for the whole storefront. -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
   <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
   <script src="{% static 'js/custom.js' %}"></script>
   
