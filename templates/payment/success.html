@@ -36,13 +36,13 @@
           <strong>Total Items:</strong> {{ order_total_items }}
         </li>
         <li class="list-group-item">
-          <strong>Subtotal:</strong> ₹{{ cart_total }}
+          <strong>Subtotal:</strong> {{ CURRENCY_SYMBOL }}{{ cart_total }}
         </li>
         <li class="list-group-item">
-          <strong>Discount:</strong> ₹{{ discount_amount }}
+          <strong>Discount:</strong> {{ CURRENCY_SYMBOL }}{{ discount_amount }}
         </li>
         <li class="list-group-item">
-          <strong>Final Amount:</strong> ₹{{ final_amount }}
+          <strong>Final Amount:</strong> {{ CURRENCY_SYMBOL }}{{ final_amount }}
         </li>
         <li class="list-group-item">
           <strong>Payment Method:</strong> {{ payment_method }}

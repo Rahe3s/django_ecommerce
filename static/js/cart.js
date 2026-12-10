@@ -14,8 +14,8 @@ $(document).ready(function() {
             },
             success: function(response) {
                 if (response.success) {
-                    $('.cart-total').text(`$${response.cart_total.toFixed(2)}`);
-                    $(`#product-total-${itemId}`).text(`$${response.item_total.toFixed(2)}`);
+                    $('.cart-total').text(`${window.CURRENCY_SYMBOL}${response.cart_total.toFixed(2)}`);
+                    $(`#product-total-${itemId}`).text(`${window.CURRENCY_SYMBOL}${response.item_total.toFixed(2)}`);
    
                 } else {
                     alert(response.message);
@@ -47,7 +47,7 @@ $(document).ready(function() {
                     $('#cart-item-' + itemId).remove();
 
                     // Update the cart total
-                    $('.cart-total').text(`$${response.cart_total.toFixed(2)}`);
+                    $('.cart-total').text(`${window.CURRENCY_SYMBOL}${response.cart_total.toFixed(2)}`);
                 } else {
                     alert(response.message);
                 }

@@ -49,7 +49,7 @@
                       <h2 class="h5 text-black">{{ item.product.product_name }}</h2>
                       <p>Size: {{ item.variant.size }}, Color: {{ item.variant.color }}</p>
                   </td>
-                  <td>${{ item.variant.product.price|floatformat:2 }}</td>
+                  <td>{{ CURRENCY_SYMBOL }}{{ item.variant.unit_price|floatformat:2 }}</td>
                   <td>
                     
                       <div class="input-group mb-3 d-flex align-items-center quantity-container" style="max-width: 120px">
@@ -70,7 +70,7 @@
 
                       </div>
                   </td>
-                  <td id="product-total-{{ item.id }}">${{ item.total_price|floatformat:2 }}</td>
+                  <td id="product-total-{{ item.id }}">{{ CURRENCY_SYMBOL }}{{ item.total_price|floatformat:2 }}</td>
                   <td>
                     <button 
                       type="button" 
@@ -109,7 +109,7 @@
                           </div>
                           <div class="col-md-6 text-right">
                             <strong class="cart-total" id="cart-total" style="color: rgba(0, 0, 0, 1) !important; font-weight: bolder;">
-                                ${{ total_price|floatformat:2 }}
+                                {{ CURRENCY_SYMBOL }}{{ total_price|floatformat:2 }}
                             </strong>
                         </div>
                         
@@ -120,7 +120,7 @@
                           </div>
                           <div class="col-md-6 text-right">
                             <strong class="cart-total" id="cart-total" style="color: rgba(0, 0, 0, 1) !important; font-weight: bolder;">
-                                ${{ total_price|floatformat:2 }}
+                                {{ CURRENCY_SYMBOL }}{{ total_price|floatformat:2 }}
                             </strong>
                         </div>
                         
@@ -144,6 +144,7 @@
 
 
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script>window.CURRENCY_SYMBOL = "{{ CURRENCY_SYMBOL|escapejs }}";</script>
 <script src="{% static 'js/cart.js' %}"></script>      
 
 {% endblock %}

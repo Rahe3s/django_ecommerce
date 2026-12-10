@@ -4,7 +4,7 @@
   <div class="card">
     <div class="card-body">
       <h5 class="card-title">Wallet Balance</h5>
-      <p class="card-text">Balance: ₹{{ wallet_balance }}</p>
+      <p class="card-text">Balance: {{ CURRENCY_SYMBOL }}{{ wallet_balance }}</p>
       <p class="card-text">
         Last Updated: {{ last_updated|date:"F j, Y, g:i a" }}<br />
       </p>

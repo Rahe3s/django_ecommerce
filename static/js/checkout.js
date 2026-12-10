@@ -3,7 +3,6 @@ $(document).ready(function() {
         event.preventDefault(); // Prevents form submission
 
         var couponUid = $('#coupon').val();
-        var cart_total = parseFloat($('#cart-total').data('cart-total'));
 
         // Check if a coupon is selected
         if (!couponUid) {
@@ -16,8 +15,7 @@ $(document).ready(function() {
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),
-                'coupon_uid': couponUid ,
-                'cart_total': cart_total // Pass the coupon UID here
+                'coupon_uid': couponUid
             },
             success: function(response) {
                 if (response.success) {
@@ -91,8 +89,10 @@ $(document).ready(function () {
                     alert(response.message);  // Show error message
                 }
             },
-            error: function(xhr, errmsg, err) {
-                alert('An error occurred. Please try again.');
+            error: function(xhr) {
+                // The server explains what went wrong (empty cart, stock, coupon...).
+                var message = xhr.responseJSON && xhr.responseJSON.message;
+                alert(message || 'An error occurred. Please try again.');
             }
         });
     });

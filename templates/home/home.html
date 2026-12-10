@@ -87,7 +87,7 @@
           />
 
           <h3 class="product-title">{{ product.product_name }}</h3>
-          <strong class="product-price">${{ product.price }}</strong>
+          <strong class="product-price">{{ CURRENCY_SYMBOL }}{{ product.price }}</strong>
         </a>
       </div>
       {% endfor %}

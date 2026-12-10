@@ -72,6 +72,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'payment.context_processors.currency',
             ],
         },
     },
@@ -152,3 +153,8 @@ TWILIO_PHONE_NUMBER = config('TWILIO_PHONE_NUMBER')
 
 STRIPE_SECRET_KEY = config('STRIPE_SECRET_KEY')
 STRIPE_PUBLIC_KEY = config('STRIPE_PUBLISHABLE_KEY')
+
+# Shop currency. CURRENCY is the ISO code sent to Stripe (amounts are sent in
+# its smallest unit, e.g. paise for INR); CURRENCY_SYMBOL is shown in templates.
+CURRENCY = config('CURRENCY', default='inr')
+CURRENCY_SYMBOL = config('CURRENCY_SYMBOL', default='₹')
