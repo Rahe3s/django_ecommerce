@@ -1,6 +1,7 @@
+import tempfile
 import uuid
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from admin_dashboard import urls as dashboard_urls
@@ -89,6 +90,8 @@ class DashboardAccessTests(TestCase):
         self.assertEqual(Wallet.objects.get(user=customer).balance, order.final_amount)
 
 
+# Uploaded test images go to a temporary folder, never into the real media/.
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp(prefix='ecom_test_media_'))
 class DashboardEditTests(TestCase):
     def setUp(self):
         self.client.force_login(make_user(staff=True))
