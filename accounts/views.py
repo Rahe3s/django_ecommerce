@@ -11,6 +11,7 @@ from datetime import datetime
 from django.contrib.auth import get_user_model
 from django.utils.timezone import now
 from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_POST
 
 
 def registration(request):
@@ -143,6 +144,7 @@ def login_page(request):
         messages.error(request, f"An unexpected error occurred: {str(e)}")
         return render(request, 'accounts/login.html', {'loginform': LoginForms()})
 
+@require_POST
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def logout_page(request):
     try:

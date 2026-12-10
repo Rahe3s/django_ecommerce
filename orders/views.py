@@ -9,12 +9,8 @@ from django.contrib import messages
 
 
 
+@login_required
 def checkout(request):
-    if not request.user.is_authenticated:
-        # Add a message and redirect to the login page
-        messages.info(request, "Please log in to checkout the cart.")
-        return redirect('login_page')  # Replace 'login_page' with the correct login view name in your project
-
     try:
         # Retrieve or create the user's cart
         cart, created = Cart.objects.get_or_create(user=request.user)
@@ -45,6 +41,7 @@ def checkout(request):
         messages.error(request, f"An error occurred: {str(e)}")
         return redirect('home')  # Redirect to the home page or another appropriate view
     
+@login_required
 def add_address(request):
     if request.method == 'POST' and request.user.is_authenticated:
         try:

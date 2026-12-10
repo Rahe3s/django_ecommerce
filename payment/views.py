@@ -16,6 +16,7 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
 
+@login_required
 def place_order(request):
     if request.method == 'POST':
         try:
@@ -36,7 +37,7 @@ def place_order(request):
 
             # Validate address
             try:
-                address = Address.objects.get(uid=address_id)
+                address = Address.objects.get(uid=address_id, user=request.user)
             except Address.DoesNotExist:
                 return JsonResponse({'status': 'error', 'message': 'Invalid address selected.'}, status=400)
 
@@ -192,10 +193,11 @@ def payment_success(request):
     return JsonResponse({'status': 'error', 'message': 'Order data not found in session.'}, status=400)
 
 
+@login_required
 def success_page(request, uid):
     # Fetch order details
     try:
-        order = Order.objects.get(uid=uid)
+        order = Order.objects.get(uid=uid, user=request.user)
         order_items = OrderItem.objects.filter(order=order)
         context = {
             'order_id': order.uid,

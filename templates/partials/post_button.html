@@ -1,0 +1,11 @@
+{% comment %}
+A button that submits a POST request with a CSRF token. Use it for any action that
+changes data (delete, block, cancel, ...) instead of a plain link, because links send
+GET requests that CSRF protection does not cover.
+Usage: {% url 'name' obj.uid as action_url %}
+       {% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure?' %}
+{% endcomment %}
+<form method="post" action="{{ action }}" style="display: inline"{% if confirm %} onsubmit="return confirm('{{ confirm|escapejs }}');"{% endif %}>
+  {% csrf_token %}
+  <button type="submit" class="{{ css|default:'btn btn-danger' }}">{{ label }}</button>
+</form>

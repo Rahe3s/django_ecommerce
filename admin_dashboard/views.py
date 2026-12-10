@@ -10,20 +10,36 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from payment.models import Order,Wallet
 from django.db import transaction
+from django.views.decorators.http import require_POST
+from .decorators import staff_required
 
+
+@staff_required
 def admin_dashboard(request):
     return render(request,'dashboard/dashboard.html')
 
+
+@staff_required
 def user_management_view(request):
     users = User_Details.objects.all()  
     return render(request, 'dashboard/user_management.html',{'users': users}) 
 
+
+@staff_required
+@require_POST
 def block_user(request, uid):
     user = get_object_or_404(User_Details, uid=uid)
+    # An admin must not be able to lock themselves (or a superuser) out.
+    if user == request.user or user.is_superuser:
+        messages.error(request, "You cannot block this account.")
+        return redirect('user_management')
     user.is_active = False
     user.save()
-    return redirect('user_management') 
+    return redirect('user_management')
 
+
+@staff_required
+@require_POST
 def unblock_user(request, uid):
     user = get_object_or_404(User_Details, uid=uid)
     user.is_active = True
@@ -31,10 +47,14 @@ def unblock_user(request, uid):
     return redirect('user_management')
 
 
+
+@staff_required
 def category_management_view(request):
     categories = Category.objects.all()  
     return render(request, 'dashboard/category_management.html',{'categories': categories})
 
+
+@staff_required
 def product_management_view(request):
   
     products_list = products.objects.all()
@@ -57,6 +77,8 @@ def product_management_view(request):
 
     return render(request, 'dashboard/product_management.html', context)
 
+
+@staff_required
 def add_category(request):
     if request.method == 'POST':
         form = CategoryForm(request.POST, request.FILES)
@@ -68,6 +90,8 @@ def add_category(request):
 
     return render(request, 'dashboard/add_category.html', {'form': form})
 
+
+@staff_required
 def update_category(request, uid):
     category = get_object_or_404(Category, uid=uid)
     if request.method == 'POST':
@@ -80,6 +104,9 @@ def update_category(request, uid):
     
     return render(request, 'dashboard/update_category.html', {'form': form, 'category': category})
 
+
+@staff_required
+@require_POST
 def delete_category(request, uid):
     category = get_object_or_404(Category, uid=uid)
     
@@ -88,6 +115,8 @@ def delete_category(request, uid):
     
     
 
+
+@staff_required
 def add_product(request):
     if request.method == 'POST':
         product_form = ProductsForm(request.POST)
@@ -109,11 +138,16 @@ def add_product(request):
         
     return render(request, 'dashboard/add_product.html', {'product_form':product_form, 'image_formset':image_formset})
 
+
+@staff_required
+@require_POST
 def delete_product(request, uid):
     product = get_object_or_404(products, uid=uid)
     product.delete()
     return redirect('product_management')
 
+
+@staff_required
 def update_product(request, uid):
     
     product = get_object_or_404(products, uid=uid)
@@ -132,6 +166,8 @@ def update_product(request, uid):
                     'product': product})
 
 
+
+@staff_required
 def add_product_variant(request):
     if request.method == 'POST':
         product_variant_form = ProductVariantForm(request.POST)
@@ -142,11 +178,16 @@ def add_product_variant(request):
         product_variant_form = ProductVariantForm()
     return render(request, 'dashboard/add_product_variant.html', {'product_variant_form': product_variant_form})   
 
+
+@staff_required
+@require_POST
 def delete_product_variant(request, uid):
     variant = get_object_or_404(ProductVariant, uid=uid)
     variant.delete()
     return redirect('product_management')
 
+
+@staff_required
 def update_product_variant(request, uid):
     variant = get_object_or_404(ProductVariant, uid=uid)
     if request.method == 'POST':
@@ -158,11 +199,15 @@ def update_product_variant(request, uid):
         form = ProductVariantForm(instance=variant)
     return render(request, 'dashboard/update_product_variant.html', {'product_variant_form': form, 'variant': variant})
 
+
+@staff_required
 def banner_coupon_view(request):
     coupons = Coupons.objects.all()
     banners = Banner.objects.all()
     return render(request,'dashboard/banner_coupon.html' ,{'coupons':coupons ,'banners':banners })
 
+
+@staff_required
 def add_coupon(request):
     if request.method == 'POST':
         coupon_form = CouponForm(request.POST)
@@ -174,6 +219,8 @@ def add_coupon(request):
     return render(request, 'dashboard/add_coupon.html', {'coupon_form': coupon_form})   
 
 
+
+@staff_required
 def update_coupon(request, uid):
     coupon = get_object_or_404(Coupons, uid=uid)
     if request.method == 'POST':
@@ -187,11 +234,16 @@ def update_coupon(request, uid):
     return render(request, 'dashboard/update_coupon.html', {'coupon_form': coupon_form, 'coupon': coupon})
 
 
+
+@staff_required
+@require_POST
 def delete_coupon(request, uid):
     coupon = get_object_or_404(Coupons, uid=uid)
     coupon.delete()
     return redirect('banner_coupon')
 
+
+@staff_required
 def add_banner(request):
     if request.method == 'POST':
         banner_form = BannerForms(request.POST,request.FILES)
@@ -203,6 +255,8 @@ def add_banner(request):
 
     return render(request, 'dashboard/add_banner.html', {'banner_form': banner_form}) 
 
+
+@staff_required
 def update_banner(request, uid):
     banner = get_object_or_404(Banner, uid=uid)
     if request.method == 'POST':
@@ -215,17 +269,29 @@ def update_banner(request, uid):
     
     return render(request, 'dashboard/update_banner.html', {'banner_form': banner_form, 'banner': banner})
 
+
+@staff_required
+@require_POST
 def delete_banner(request, uid):
     banner = get_object_or_404(Banner, uid=uid)
     banner.delete()
     return redirect('banner_coupon')
 
 
+
+@staff_required
 def order_management_view(request):
     if request.method == 'POST':
         order_uid = request.POST.get('order_uid')
         order_status = request.POST.get('order_status','processing')
         payment_status = request.POST.get('payment_status','pending')
+
+        # Only accept values that exist in the model's choices.
+        valid_order_statuses = {value for value, _ in Order._meta.get_field('order_status').choices}
+        valid_payment_statuses = {value for value, _ in Order._meta.get_field('payment_status').choices}
+        if order_status not in valid_order_statuses or payment_status not in valid_payment_statuses:
+            messages.error(request, "Invalid order or payment status.")
+            return redirect('order_management')
 
         try:
             order = Order.objects.get(uid=order_uid)
@@ -239,6 +305,9 @@ def order_management_view(request):
     orders = Order.objects.all()
     return render(request, 'dashboard/order_management.html', {'orders': orders})
 
+
+@staff_required
+@require_POST
 def approve_return(request, order_uid):
     order = get_object_or_404(Order, uid=order_uid)
 
@@ -268,6 +337,9 @@ def approve_return(request, order_uid):
         messages.error(request, "Return request cannot be approved in the current state.")
 
     return redirect('order_management')
+
+@staff_required
+@require_POST
 def reject_return(request, order_uid):
     order = get_object_or_404(Order, uid=order_uid)
 
