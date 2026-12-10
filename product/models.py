@@ -1,5 +1,6 @@
 from django.db import models
 from django.utils.text import slugify
+from decimal import Decimal
 import uuid
 
 
@@ -68,6 +69,17 @@ class ProductVariant(models.Model):
     color = models.CharField(max_length=20, choices=COLOR_CHOICES)
     stock = models.IntegerField()
     price_adjustment = models.DecimalField(max_digits=6, decimal_places=2, default=0.00)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['product', 'size', 'color'], name='unique_variant_per_product'),
+            models.CheckConstraint(condition=models.Q(stock__gte=0), name='variant_stock_not_negative'),
+        ]
+
+    @property
+    def unit_price(self):
+        """Selling price of this variant: product price plus the variant's adjustment."""
+        return Decimal(self.product.price) + Decimal(self.price_adjustment)
 
     def __str__(self):
         return f"{self.product.product_name} - {self.size} - {self.color}"

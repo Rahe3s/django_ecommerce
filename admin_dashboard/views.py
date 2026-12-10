@@ -10,6 +10,7 @@ from django.core.paginator import Paginator
 from django.contrib import messages
 from payment.models import Order,Wallet
 from django.db import transaction
+from django.db.models import ProtectedError
 from django.views.decorators.http import require_POST
 from .decorators import staff_required
 
@@ -109,8 +110,10 @@ def update_category(request, uid):
 @require_POST
 def delete_category(request, uid):
     category = get_object_or_404(Category, uid=uid)
-    
-    category.delete()
+    try:
+        category.delete()
+    except ProtectedError:
+        messages.error(request, "This category has products that appear in orders, so it cannot be deleted.")
     return redirect('category_management')
     
     
@@ -143,7 +146,10 @@ def add_product(request):
 @require_POST
 def delete_product(request, uid):
     product = get_object_or_404(products, uid=uid)
-    product.delete()
+    try:
+        product.delete()
+    except ProtectedError:
+        messages.error(request, "This product appears in orders, so it cannot be deleted. Set its stock to 0 instead.")
     return redirect('product_management')
 
 
@@ -183,7 +189,10 @@ def add_product_variant(request):
 @require_POST
 def delete_product_variant(request, uid):
     variant = get_object_or_404(ProductVariant, uid=uid)
-    variant.delete()
+    try:
+        variant.delete()
+    except ProtectedError:
+        messages.error(request, "This variant appears in orders, so it cannot be deleted. Set its stock to 0 instead.")
     return redirect('product_management')
 
 

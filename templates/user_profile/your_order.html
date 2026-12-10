@@ -9,7 +9,7 @@
       <div class="order-card">
         <p><strong>Order ID:</strong> {{ order.uid }}</p>
         <p><strong>Date:</strong> {{ order.created_at|date:"d M Y" }}</p>
-        <p><strong>Total Amount:</strong> ${{ order.final_amount }}</p>
+        <p><strong>Total Amount:</strong> {{ CURRENCY_SYMBOL }}{{ order.final_amount }}</p>
         <p><strong>Status:</strong> {{ order.get_order_status_display }}</p>
   
         <h4>Items:</h4>
@@ -17,7 +17,7 @@
           {% for item in order.items.all %}
           <li>
             {{ item.product_variant.product.name }} ({{ item.product_variant.size }}, {{ item.product_variant.color }}) - 
-            {{ item.quantity }} x ${{ item.price }}
+            {{ item.quantity }} x {{ CURRENCY_SYMBOL }}{{ item.price }}
           </li>
           {% endfor %}
         </ul>

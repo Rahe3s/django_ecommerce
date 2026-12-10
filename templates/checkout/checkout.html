@@ -91,15 +91,15 @@
               <tbody>
                 <tr>
                   <td class="cart-total"> Total MRP </td>
-                  <td id="cart-total" data-cart-total="{{ cart_total|floatformat:2 }}">{{ cart_total|floatformat:2 }}</td>
+                  <td>{{ CURRENCY_SYMBOL }}<span id="cart-total">{{ cart_total|floatformat:2 }}</span></td>
                 </tr>
                 <tr>
                   <td class="discount">Discount on MRP  </td>
-                  <td id="discount">{{ discount|floatformat:2 }}0</td>
+                  <td>{{ CURRENCY_SYMBOL }}<span id="discount">0.00</span></td>
                 </tr>
                 <tr>
                   <td class="order_total">Order Total</td>
-                  <td id="order_total"><strong>{{ order_total|floatformat:2 }}{{ cart_total|floatformat:2 }}</strong></td>
+                  <td><strong>{{ CURRENCY_SYMBOL }}<span id="order_total">{{ cart_total|floatformat:2 }}</span></strong></td>
                 </tr>
               </tbody>
             </table>
@@ -120,7 +120,7 @@
         </label>
       </div> -->
       <div class="form-check">
-        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD">
+        <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod">
         <label class="form-check-label" for="cod">
           Cash on Delivery
         </label>

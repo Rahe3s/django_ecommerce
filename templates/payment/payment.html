@@ -63,14 +63,14 @@
             <div class="order-summary">
                 <h2>Order Summary</h2>
                 <p class="mb-1">Order Total:</p>
-                <p class="total">₹{{ order_total }}</p>
+                <p class="total">{{ CURRENCY_SYMBOL }}{{ order_total }}</p>
             </div>
 
             <!-- Payment Form -->
             <form id="payment-form">
                 <label for="card-element" class="form-label">Card Details</label>
                 <div id="card-element"><!--Stripe.js injects the Card Element--></div>
-                <button id="submit" class="btn btn-primary btn-lg mt-4">Pay ₹{{ order_total }}</button>
+                <button id="submit" class="btn btn-primary btn-lg mt-4">Pay {{ CURRENCY_SYMBOL }}{{ order_total }}</button>
                 <div id="error-message" role="alert"></div>
             </form>
             <!-- Cancel Button -->

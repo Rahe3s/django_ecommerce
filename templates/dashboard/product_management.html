@@ -73,7 +73,7 @@
         <td>{{ variant.size }}</td>
         <td>{{ variant.color }}</td>
         <td>{{ variant.stock }}</td>
-        <td>${{ variant.price_adjustment }}</td>
+        <td>{{ CURRENCY_SYMBOL }}{{ variant.price_adjustment }}</td>
         <td>
           <a href="{% url 'update_product_variant' variant.uid %}" class="btn btn-primary mb-3">Edit</a>
           {% url 'delete_product_variant' variant.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure you want to delete this variant?' %}

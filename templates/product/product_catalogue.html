@@ -41,14 +41,14 @@
       </div>
       <div class="col-lg-6">
         <h1>{{ product.product_name }}</h1>
-        <strong class="product-price">₹{{ product.price }}</strong>
+        <strong class="product-price">{{ CURRENCY_SYMBOL }}{{ product.price }}</strong>
         <p>{{ product.product_description }}</p>
         <p>Product UID: {{ product.uid }}</p>
 
         <!-- Check Stock -->
         {% if is_in_stock %}
         <!-- Form with product_variant_id -->
-        <form action="/cart/add_to_cart/{{ product.uid }}" method="post">
+        <form action="{% url 'add_to_cart' product.uid %}" method="post">
           {% csrf_token %}
 
           <!-- Size Selection -->
