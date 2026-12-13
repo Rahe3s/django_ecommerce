@@ -109,3 +109,7 @@ User-uploaded images (`media/`) need persistent storage on your host. Django doe
 
 - Storefront theme: [Furni](https://untree.co/) by Untree.co. Admin theme: [DarkPan](https://htmlcodex.com/) by HTML Codex. Both are used under their free licences, which require the credit links kept in the page footers.
 - Demo product images are generated placeholders. Brand names in the demo data are invented.
+
+## Licence
+
+My own code is released under the [MIT Licence](LICENSE). The Furni and DarkPan themes keep their own licences (see Credits).
