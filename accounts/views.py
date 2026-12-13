@@ -1,231 +1,175 @@
-from django.shortcuts import render,redirect
-from .forms import regForms,LoginForms
-from django.contrib.auth import authenticate,login,logout
+import logging
+
 from django.contrib import messages
-from .models import User_Details
-import random
-from django.utils import timezone
-from twilio.rest import Client
-from django.conf import settings
-from datetime import datetime
-from django.contrib.auth import get_user_model
-from django.utils.timezone import now
+from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import cache_control
+from django.views.decorators.http import require_POST
+
+from . import otp
+from .forms import LoginForms, regForms
+from .models import User_Details
+
+logger = logging.getLogger(__name__)
 
 
 def registration(request):
     if request.method == 'POST':
         regform = regForms(request.POST)
         if regform.is_valid():
-            phone = regform.cleaned_data.get('phone')
-            
-            if User_Details.objects.filter(phone=phone).exists():
-                regform.add_error('phone', 'Phone number already exists. Please choose another phone number.')
-                messages.error(request, 'Phone number already exists. Please choose another phone number.')
-                return render(request, 'accounts/registration.html', {'regform': regform})
-
-            # Store user data in session
-            request.session['user_data'] = {
-                'first_name': regform.cleaned_data.get('first_name'),
-                'last_name': regform.cleaned_data.get('last_name'),
-                'email': regform.cleaned_data.get('email'),
-                'phone': phone,
-                'password': regform.cleaned_data.get('password'),
-                'username': phone
+            data = regform.cleaned_data
+            # Keep the registration details until the phone number is
+            # verified. The password is stored already hashed, never in plain text.
+            request.session['pending_registration'] = {
+                'first_name': data['first_name'],
+                'last_name': data['last_name'],
+                'email': data['email'],
+                'phone': data['phone'],
+                'password_hash': make_password(data['password']),
             }
-
-            # Generate OTP
-            otp = str(random.randint(100000, 999999))
-            request.session['otp'] = otp
-            request.session['otp_created_at'] = timezone.now().isoformat()
-
             try:
-                # Send OTP via SMS
-                client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
-                message = client.messages.create(
-                    body=f'Your OTP code is {otp}',
-                    from_=settings.TWILIO_PHONE_NUMBER,
-                    to=f'+91{phone}'
-                )
-
-                messages.success(request, 'Verify! An OTP has been sent to your phone.')
-                return redirect('otp_verification')
-
-            except Exception as e:
-                messages.error(request, f'Error sending OTP:')
+                otp.issue(request.session, 'register', data['phone'])
+            except Exception:
+                logger.exception('Sending registration OTP failed')
+                messages.error(request, 'We could not send the OTP. Please try again later.')
                 return render(request, 'accounts/registration.html', {'regform': regform})
-        
+
+            messages.success(request, 'Verify! An OTP has been sent to your phone.')
+            return redirect('otp_verification')
     else:
         regform = regForms()
 
     return render(request, 'accounts/registration.html', {'regform': regform})
 
 
-
 def otp_verification(request):
-    try:
-        if request.method == 'POST':
-            input_otp = request.POST.get('otp')
-            otp = request.session.get('otp')
-            otp_created_at = datetime.fromisoformat(request.session.get('otp_created_at'))
+    if request.method == 'POST':
+        pending = request.session.get('pending_registration')
+        try:
+            phone = otp.verify(request.session, 'register', request.POST.get('otp'))
+        except otp.OTPError as e:
+            messages.error(request, str(e))
+            return render(request, 'accounts/otp.html')
 
-            time_diff = timezone.now() - otp_created_at
+        if not pending or pending['phone'] != phone:
+            messages.error(request, 'Your session has expired. Please register again.')
+            return redirect('registration')
 
-            if time_diff.total_seconds() <= 120:  # Check the OTP time expired or not
-                if input_otp == otp:
-                    user_data = request.session.get('user_data')
+        if User_Details.objects.filter(phone=phone).exists():
+            messages.error(request, 'This phone number is already registered.')
+            return redirect('login_page')
 
-                    if user_data:
-                        # Save user to the database
-                        User = get_user_model()
-                        user = User(
-                            first_name=user_data['first_name'],
-                            last_name=user_data['last_name'],
-                            phone=user_data['phone'],
-                            email=user_data['email'],
-                        )
-                        user.set_password(user_data['password'])
-                        user.save()
+        user = get_user_model()(
+            first_name=pending['first_name'],
+            last_name=pending['last_name'],
+            phone=phone,
+            email=pending['email'],
+            password=pending['password_hash'],
+        )
+        user.save()
+        del request.session['pending_registration']
 
-                        # clear session data
-                        del request.session['user_data']
-                        del request.session['otp']
-                        del request.session['otp_created_at']
-
-                        messages.success(request, "Registration successful. You can now log in.")
-                        return redirect('login_page')
-                else:
-                    messages.error(request, "Oops!! Invalid OTP. Try again.")
-            else:
-                messages.error(request, "Oops!! OTP expired.")
-    except Exception as e:
-        messages.error(request, f"An unexpected error occurred:")
+        messages.success(request, "Registration successful. You can now log in.")
+        return redirect('login_page')
 
     return render(request, 'accounts/otp.html')
 
+
+def _safe_next_url(request):
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                                    require_https=request.is_secure()):
+        return next_url
+    return None
+
+
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def login_page(request):
-    try:
-        if request.user.is_authenticated:
-            if request.user.is_staff:
-                return redirect('admin_dashboard')
-            else:
-                return redirect('home')
+    if request.user.is_authenticated:
+        return redirect('admin_dashboard' if request.user.is_staff else 'home')
 
-        if request.method == 'POST':
-            loginform = LoginForms(request.POST)
-
-            if loginform.is_valid():
-                phone = loginform.cleaned_data.get('phone')
-                password = loginform.cleaned_data.get('password')
-
-                user = authenticate(request, phone=phone, password=password)
-
-                if user is not None:
-                    login(request, user)
-
-                    messages.success(request, f"Welcome back, {user.first_name}!")
-
-                    if user.is_staff:
-                        return redirect('admin_dashboard')
-                    else:
-                        return redirect('home')
-                else:
-                    messages.error(request, "Invalid phone number or password.")
-            else:
-                messages.error(request, "Please correct the highlighted errors.")
+    if request.method == 'POST':
+        loginform = LoginForms(request.POST)
+        if loginform.is_valid():
+            user = authenticate(request, phone=loginform.cleaned_data['phone'],
+                                password=loginform.cleaned_data['password'])
+            if user is not None:
+                login(request, user)
+                messages.success(request, f"Welcome back, {user.first_name}!")
+                return redirect(_safe_next_url(request) or ('admin_dashboard' if user.is_staff else 'home'))
+            messages.error(request, "Invalid phone number or password.")
         else:
-            loginform = LoginForms()
+            messages.error(request, "Please correct the highlighted errors.")
+    else:
+        loginform = LoginForms()
 
-        return render(request, 'accounts/login.html', {'loginform': loginform})
+    return render(request, 'accounts/login.html', {'loginform': loginform, 'next': _safe_next_url(request) or ''})
 
-    except Exception as e:
-        messages.error(request, f"An unexpected error occurred: {str(e)}")
-        return render(request, 'accounts/login.html', {'loginform': LoginForms()})
 
+@require_POST
 @cache_control(no_cache=True, must_revalidate=True, no_store=True)
 def logout_page(request):
-    try:
-        logout(request)
-        messages.success(request, "You have been successfully logged out.")
-        return redirect('login_page')
-    
-    except Exception as e:
-        
-        messages.error(request, f"An unexpected error occurred during logout: {str(e)}")
-        return redirect('login_page')
+    logout(request)
+    messages.success(request, "You have been successfully logged out.")
+    return redirect('login_page')
+
+
+GENERIC_RESET_MESSAGE = "If this phone number is registered, an OTP has been sent to it."
 
 
 def forget_password(request):
     if request.method == 'POST':
-        phone = request.POST.get('phone')
-
-        if User_Details.objects.filter(phone=phone).exists():
-            # Generate OTP
-            otp = str(random.randint(100000, 999999))
-            request.session['reset_phone'] = phone
-            request.session['reset_otp'] = otp
-            request.session['reset_otp_created_at'] = now().isoformat()
-
+        phone = (request.POST.get('phone') or '').strip()
+        # Same message whether or not the number exists, so this page cannot
+        # be used to find out who has an account.
+        if User_Details.objects.filter(phone=phone, is_active=True).exists():
             try:
-                # Send OTP via SMS
-                client = Client(settings.TWILIO_ACCOUNT_SID, settings.TWILIO_AUTH_TOKEN)
-                message = client.messages.create(
-                    body=f'Your OTP code is {otp}',
-                    from_=settings.TWILIO_PHONE_NUMBER,
-                    to=f'+91{phone}'
-                )
-
-                messages.success(request, "OTP has been sent to your phone.")
-                return redirect('reset_password')
-            except Exception as e:
+                otp.issue(request.session, 'reset', phone)
+            except Exception:
+                logger.exception('Sending reset OTP failed')
                 messages.error(request, "Failed to send OTP. Please try again later.")
-        else:
-            messages.error(request, "Phone number not found.")
+                return render(request, 'accounts/reset_password_request.html')
+        messages.success(request, GENERIC_RESET_MESSAGE)
+        return redirect('reset_password')
 
     return render(request, 'accounts/reset_password_request.html')
 
 
 def reset_password(request):
     if request.method == 'POST':
-        input_otp = request.POST.get('otp')
-        new_password = request.POST.get('new_password')
-        confirm_password = request.POST.get('confirm_password')
+        new_password = request.POST.get('new_password') or ''
+        if new_password != request.POST.get('confirm_password'):
+            messages.error(request, "Passwords do not match.")
+            return render(request, 'accounts/reset_password.html')
 
-        # Retrieve session data
-        otp = request.session.get('reset_otp')
-        phone = request.session.get('reset_phone')
-        otp_created_at = datetime.fromisoformat(request.session.get('reset_otp_created_at'))
+        pending = request.session.get('otp_reset')
+        user = User_Details.objects.filter(phone=pending['phone']).first() if pending else None
+        if user is None:
+            messages.error(request, "Your session has expired. Please request a new OTP.")
+            return redirect('forget_password')
 
-        # Validate OTP
-        if otp and otp_created_at:
-            time_diff = now() - otp_created_at
+        # Check password strength before using up the OTP, so a weak password
+        # does not waste the code.
+        try:
+            validate_password(new_password, user=user)
+        except ValidationError as e:
+            for error in e.messages:
+                messages.error(request, error)
+            return render(request, 'accounts/reset_password.html')
 
-            if time_diff.total_seconds() <= 120:  # OTP expires after 2 minutes
-                if input_otp == otp:
-                    if new_password == confirm_password:
-                        # Update user password
-                        user = User_Details.objects.get(phone=phone)
-                        user.set_password(new_password)
-                        user.save()
+        try:
+            otp.verify(request.session, 'reset', request.POST.get('otp'))
+        except otp.OTPError as e:
+            messages.error(request, str(e))
+            return render(request, 'accounts/reset_password.html')
 
-                        # Clear session
-                        del request.session['reset_otp']
-                        del request.session['reset_phone']
-                        del request.session['reset_otp_created_at']
-
-                        messages.success(request, "Password reset successfully. You can now log in.")
-                        return redirect('login_page')
-                    else:
-                        messages.error(request, "Passwords do not match.")
-                else:
-                    messages.error(request, "Invalid OTP.")
-            else:
-                messages.error(request, "OTP has expired.")
-        else:
-            messages.error(request, "Invalid session data. Please try again.")
+        user.set_password(new_password)
+        user.save()
+        messages.success(request, "Password reset successfully. You can now log in.")
+        return redirect('login_page')
 
     return render(request, 'accounts/reset_password.html')
-
-
-

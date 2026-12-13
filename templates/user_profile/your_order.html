@@ -1,4 +1,5 @@
 {% extends "user_profile/user_profile.html" %} {% block profile_content%}
+{% include 'alert.html' %}
 <!-- Main Content -->
 
 <div class="p-3">
@@ -9,15 +10,15 @@
       <div class="order-card">
         <p><strong>Order ID:</strong> {{ order.uid }}</p>
         <p><strong>Date:</strong> {{ order.created_at|date:"d M Y" }}</p>
-        <p><strong>Total Amount:</strong> ${{ order.final_amount }}</p>
+        <p><strong>Total Amount:</strong> {{ CURRENCY_SYMBOL }}{{ order.final_amount }}</p>
         <p><strong>Status:</strong> {{ order.get_order_status_display }}</p>
   
         <h4>Items:</h4>
         <ul>
           {% for item in order.items.all %}
           <li>
-            {{ item.product_variant.product.name }} ({{ item.product_variant.size }}, {{ item.product_variant.color }}) - 
-            {{ item.quantity }} x ${{ item.price }}
+            {{ item.product_name }} ({{ item.size }}, {{ item.color }}) - 
+            {{ item.quantity }} x {{ CURRENCY_SYMBOL }}{{ item.price }}
           </li>
           {% endfor %}
         </ul>
@@ -29,9 +30,9 @@
 
     <!-- Return Button (visible only for delivered orders that are eligible for return) -->
     {% if order.order_status == "delivered" and order.return_status == "no_request" %}
-        <a href="{% url 'return_order' order.uid %}" class="btn btn-warning">Request Return</a>
-    {% elif order.order_status == "delivered" and order.return_status == "approved" %}
-        <span class="btn btn-warning disabled">Return Requested</span>
+        {% url 'return_order' order.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Request Return' css='btn btn-warning' confirm='Request a return for this order?' %}
+    {% elif order.return_status != "no_request" %}
+        <span class="btn btn-warning disabled">Return {{ order.get_return_status_display }}</span>
     {% endif %}
 
     <!-- Cancel Button (visible only for orders that are not yet cancelled or delivered) -->

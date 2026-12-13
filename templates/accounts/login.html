@@ -5,8 +5,10 @@
     <h1 class="text-center mb-4">Login</h1>
     <form method="post" autocomplete="off" action="{% url 'login_page' %}">
       {% csrf_token %}
+      {# Where to go after login (set when a protected page sent the user here). #}
+      <input type="hidden" name="next" value="{{ next }}" />
       <div class="form-group mb-4">
-        {{ loginform.phone }} 
+        {{ loginform.phone }}
         {% if loginform.phone.errors %}
         <div class="alert alert-danger">{{ loginform.phone.errors }}</div>
         {% endif %}

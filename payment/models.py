@@ -16,6 +16,10 @@ class Order(models.Model):
     discount_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))  # Discount applied
     final_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal('0.00'))  # Final payable amount
     
+    # Stripe PaymentIntent that paid for this order. Unique, so the same
+    # payment can never create two orders.
+    stripe_payment_intent = models.CharField(max_length=255, unique=True, null=True, blank=True)
+
     payment_method = models.CharField(max_length=20, choices=[('credit_card', 'Credit Card'), 
                                                              ('paypal', 'PayPal'), 
                                                              ('cod', 'Cash on Delivery')],
@@ -51,19 +55,28 @@ class OrderItem(models.Model):
     uid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False, unique=True)
     
     order = models.ForeignKey(Order, related_name='items', on_delete=models.CASCADE)  # Linking to the order
-    product_variant = models.ForeignKey(ProductVariant, on_delete=models.CASCADE)  # Linking to the product variant (e.g., size, color)
+    # PROTECT: a variant that appears in an order cannot be deleted, so order history is never lost.
+    product_variant = models.ForeignKey(ProductVariant, on_delete=models.PROTECT)
+    # Snapshot of what was bought, so the order still reads correctly if the product is edited later.
+    product_name = models.CharField(max_length=100, blank=True, default='')
+    size = models.CharField(max_length=2, blank=True, default='')
+    color = models.CharField(max_length=20, blank=True, default='')
     quantity = models.PositiveIntegerField(default=1)  # Quantity of the product ordered
     price = models.DecimalField(max_digits=10, decimal_places=2)  # Price per item
     
     
 
+    @property
+    def line_total(self):
+        return self.price * self.quantity
+
     def __str__(self):
-        return f"{self.product_variant.product.name} (x{self.quantity})"
+        return f"{self.product_name or self.product_variant.product.product_name} (x{self.quantity})"
     
 
 class Wallet(models.Model):
     uid = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(User_Details, on_delete=models.CASCADE, null=True, blank=True, related_name='wallet')
+    user = models.OneToOneField(User_Details, on_delete=models.CASCADE, null=True, blank=True, related_name='wallet')
     balance = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

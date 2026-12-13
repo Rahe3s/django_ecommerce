@@ -3,7 +3,6 @@ $(document).ready(function() {
         event.preventDefault(); // Prevents form submission
 
         var couponUid = $('#coupon').val();
-        var cart_total = parseFloat($('#cart-total').data('cart-total'));
 
         // Check if a coupon is selected
         if (!couponUid) {
@@ -12,12 +11,11 @@ $(document).ready(function() {
         }
 
         $.ajax({
-            url: '/checkout/apply_coupon/',  // Ensure this URL matches your Django URL configuration
+            url: window.APP_URLS.applyCoupon,
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),
-                'coupon_uid': couponUid ,
-                'cart_total': cart_total // Pass the coupon UID here
+                'coupon_uid': couponUid
             },
             success: function(response) {
                 if (response.success) {
@@ -51,7 +49,7 @@ $(document).ready(function () {
 
         $.ajax({
             type: "POST",
-            url: "/checkout/add_address/", // URL for the AJAX request
+            url: window.APP_URLS.addAddress,
             data: $(this).serialize(), // Send form data with CSRF token
             success: function (response) {
                 if (response.success) {
@@ -75,7 +73,7 @@ $(document).ready(function () {
         e.preventDefault();
         $.ajax({
             type: 'POST',
-            url: '/order/place_order/',
+            url: window.APP_URLS.placeOrder,
             data: {
                 'selected_address': $('input[name="selected_address"]:checked').val(),
                 'coupon': $('#coupon').val(),
@@ -84,15 +82,17 @@ $(document).ready(function () {
             },
             success: function(response) {
                 if (response.status === 'success') {                   
-                    window.location.href = '/order/success/'+response.order_id; ;  // Redirect to success page
+                    window.location.href = response.redirect_url;  // order confirmation page
                 } else if (response.status === 'redirect') {
                     window.location.href = response.url;  // Redirect to payment page
                 } else {
                     alert(response.message);  // Show error message
                 }
             },
-            error: function(xhr, errmsg, err) {
-                alert('An error occurred. Please try again.');
+            error: function(xhr) {
+                // The server explains what went wrong (empty cart, stock, coupon...).
+                var message = xhr.responseJSON && xhr.responseJSON.message;
+                alert(message || 'An error occurred. Please try again.');
             }
         });
     });

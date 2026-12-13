@@ -52,7 +52,9 @@
       {% for category in categories %}
       <div class="col-12 col-md-4 col-lg-3 mb-5 mb-md-0">
         <a class="product-item" href="{%url 'shop'%}">
-          <img src="{{ category.category_image.url }}" class="img-fluid product-thumbnail" alt="{{ category.name }}" />
+          {% if category.category_image %}
+          <img src="{{ category.category_image.url }}" class="img-fluid product-thumbnail" alt="{{ category.category_name }}" />
+          {% endif %}
           <h3 class="product-title">{{ category.category_name }}</h3>
 
           <!-- <span class="icon-cross">
@@ -87,7 +89,7 @@
           />
 
           <h3 class="product-title">{{ product.product_name }}</h3>
-          <strong class="product-price">${{ product.price }}</strong>
+          <strong class="product-price">{{ CURRENCY_SYMBOL }}{{ product.price }}</strong>
         </a>
       </div>
       {% endfor %}

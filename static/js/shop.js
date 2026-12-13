@@ -9,7 +9,9 @@ document.addEventListener("DOMContentLoaded", function () {
       const searchQuery = searchInput.value;
       const categoryId = categoryFilter.value;
   
-      fetch(`/shop/filter/?search=${searchQuery}&category=${categoryId}`)
+      // URLSearchParams encodes the text, so searches with & or # work.
+      const params = new URLSearchParams({ search: searchQuery, category: categoryId });
+      fetch(`${window.APP_URLS.filterShop}?${params}`)
         .then((response) => response.json())
         .then((data) => {
           productContainer.innerHTML = data.html;
@@ -19,6 +21,5 @@ document.addEventListener("DOMContentLoaded", function () {
   
     searchInput.addEventListener("input", fetchFilteredProducts);
     categoryFilter.addEventListener("change", fetchFilteredProducts);
-    console.log("Selected category UID:", categoryFilter.value);
   });
   

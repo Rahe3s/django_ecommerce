@@ -29,12 +29,7 @@
             >Edit</a
           >
 
-          <a
-            href="{% url 'delete_category' category.uid %}"
-            class="btn btn-danger"
-            onclick="return confirm('Are you sure you want to delete this category?');"
-            >Delete</a
-          >
+          {% url 'delete_category' category.uid as action_url %}{% include 'partials/post_button.html' with action=action_url label='Delete' css='btn btn-danger' confirm='Are you sure you want to delete this category?' %}
         </td>
       </tr>
       {% endfor %}

@@ -1,0 +1,9 @@
+.env
+.git
+.github
+media/
+staticfiles/
+**/__pycache__
+*.pyc
+*.md
+!README.md

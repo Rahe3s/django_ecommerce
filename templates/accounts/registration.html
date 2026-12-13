@@ -5,6 +5,7 @@
     <h1 class="text-center mb-4">Register</h1>
     <form method="POST">
       {% csrf_token %}
+      {% if regform.non_field_errors %}<div class="alert alert-danger">{{ regform.non_field_errors }}</div>{% endif %}
 
       <div class="form-group mb-4">
         {{ regform.first_name }} {% if regform.first_name.errors %}
@@ -26,7 +27,7 @@
 
       <div class="form-group mb-4">
         {{ regform.email }} {% if regform.email.errors %}
-        <div class="alert alert-danger">{{ form.email.errors }}</div>
+        <div class="alert alert-danger">{{ regform.email.errors }}</div>
         {% endif %}
       </div>
 

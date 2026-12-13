@@ -5,7 +5,7 @@ $(document).ready(function() {
         var newQuantity = $(this).val();
 
         $.ajax({
-            url: '/cart/update_cart/',
+            url: window.APP_URLS.updateCart,
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),
@@ -14,8 +14,8 @@ $(document).ready(function() {
             },
             success: function(response) {
                 if (response.success) {
-                    $('.cart-total').text(`$${response.cart_total.toFixed(2)}`);
-                    $(`#product-total-${itemId}`).text(`$${response.item_total.toFixed(2)}`);
+                    $('.cart-total').text(`${window.CURRENCY_SYMBOL}${response.cart_total.toFixed(2)}`);
+                    $(`#product-total-${itemId}`).text(`${window.CURRENCY_SYMBOL}${response.item_total.toFixed(2)}`);
    
                 } else {
                     alert(response.message);
@@ -35,7 +35,7 @@ $(document).ready(function() {
         var itemId = $(this).data('item-id');
 
         $.ajax({
-            url: '/cart/remove_from_cart/',
+            url: window.APP_URLS.removeFromCart,
             type: 'POST',
             data: {
                 'csrfmiddlewaretoken': $('input[name="csrfmiddlewaretoken"]').val(),
@@ -47,7 +47,7 @@ $(document).ready(function() {
                     $('#cart-item-' + itemId).remove();
 
                     // Update the cart total
-                    $('.cart-total').text(`$${response.cart_total.toFixed(2)}`);
+                    $('.cart-total').text(`${window.CURRENCY_SYMBOL}${response.cart_total.toFixed(2)}`);
                 } else {
                     alert(response.message);
                 }

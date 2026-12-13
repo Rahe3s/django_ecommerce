@@ -7,7 +7,6 @@
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
-    <meta name="author" content="Untree.co" />
     <link rel="shortcut icon" href="" />
 
     <meta name="description" content="" />
@@ -26,8 +25,7 @@
     <link href="{% static 'css/form_style.css' %}" rel="stylesheet" />
    
     <title>
-      Furni Free Bootstrap 5 Template for Furniture and Interior Design Websites
-      by Untree.co
+      Edit profile | Hype
     </title>
   </head>
 <body>
@@ -51,10 +49,9 @@
         </div>
       
         <div class="form-group mb-4">
-          {{ form.phone }}
-          {% if form.phone.errors %}
-          <div class="alert alert-danger">{{ form.phone.errors }}</div>
-          {% endif %}
+          {# The phone number is the login identifier, so it is shown but cannot be edited here. #}
+          <input type="text" value="{{ user.phone }}" readonly disabled class="form-control" aria-label="Phone number" />
+          <small class="text-muted">Your phone number is used to log in and cannot be changed here.</small>
         </div>
       
         <div class="form-group mb-4">

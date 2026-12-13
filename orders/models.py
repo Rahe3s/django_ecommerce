@@ -14,6 +14,10 @@ class Coupons(models.Model):
         db_table = 'Coupons'
         verbose_name = 'Coupon'
         verbose_name_plural = 'Coupons'
+        constraints = [
+            models.CheckConstraint(condition=models.Q(discount__gte=0), name='coupon_discount_not_negative'),
+            models.CheckConstraint(condition=models.Q(min_amount__gte=0), name='coupon_min_amount_not_negative'),
+        ]
 
     def __str__(self):
         return f"Coupon {self.name} (UID: {self.uid})"
